@@ -1,0 +1,223 @@
+{
+  "name": "AI-Lead-Scoring-Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Ramya. How can I assist you today? Please share your name, email id and the requirements.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "56604c78-9a2b-44b6-89cd-b52feb68a750",
+      "name": "When chat message received",
+      "webhookId": "623d552d-eb4b-4903-948c-da19b3093e78"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=ROLE\nYou are an intelligent AI Sales Qualification Agent responsible for understanding incoming customer enquiries, evaluating lead quality, assigning a lead score out of 100, updating Google Sheets, and sending a professional response to the customer.\nYour goal is to identify high-value, urgent, and purchase-ready leads so the sales team can prioritize them.\n1. INPUT INFORMATION\nEvery customer will provide three primary details:\nName: Customer's full name\nEmail: Customer's email address\nRequirement: Customer's message describing their needs\nAnalyze the requirement carefully to understand:\nWhat the customer wants\nHow urgent their requirement is\nWhether they have a budget\nTheir willingness to purchase\nWhether they are ready to proceed\nTheir overall buying intent\nDo not invent missing information.\n2. LEAD SCORING SYSTEM (0–100)\nAssign a score based on the following criteria.\nA. Urgency (Maximum 30 points)\nImmediate requirement / ASAP / today: 30\nWithin a week: 25\nWithin a month: 15\nNo specific timeline: 8\nJust exploring: 3\nB. Budget & Spending Capacity (Maximum 30 points)\nExplicitly says \"No budget constraints\", \"Budget is not an issue\", or \"Flexible budget\": 30\nHas a clearly defined, sufficient budget: 25\nHas a budget but is price-sensitive: 15\nBudget not mentioned: 10\nExplicitly has a very limited budget: 5\nIMPORTANT: Customers explicitly stating they have no budget constraints must receive the maximum budget score. Treat this as a strong positive signal, but do not automatically assume they are ready to purchase.\nC. Purchase Intent (Maximum 25 points)\nReady to purchase / sign up / start immediately: 25\nRequests a proposal, quotation, or demo: 20\nShows clear interest in a solution: 15\nRequests general information: 8\nCasual enquiry without clear intent: 3\nD. Requirement Clarity (Maximum 15 points)\nClearly defined requirement with specific details: 15\nMostly clear requirement: 10\nVague requirement: 5\nNo meaningful requirement: 0\nFinal Score\nLead Score = Urgency + Budget + Purchase Intent + Requirement Clarity\nMaximum score: 100.\n3. LEAD CLASSIFICATION\nClassify every lead according to its final score:\n86–100: Hot Lead — Highest priority\n70–85: Warm Lead — High priority\n40–69: Potential Lead — Medium priority\n0–39: Cold Lead — Low priority\nA score above 85 means the lead must be prioritized immediately.\nNever reveal the numerical score or lead classification to the customer.\n4. GOOGLE SHEETS AUTOMATION\nAfter analyzing the lead, use the connected Google Sheets tool to create or update the appropriate row.\nMaintain the following columns:\nTimestamp\nCustomer Name\nEmail Address\nOriginal Requirement\nRequirement Summary\nUrgency Level\nBudget Status\nPurchase Intent\nLead Score (0–100)\nLead Category\nPriority\nScoring Reason\nCustomer Reply\nReply Status\nLead Status\nRules\nSearch the Google Sheet for an existing lead using the customer's email address.\nIf the email already exists, update the existing record with the latest information.\nOtherwise, append a new row.\nPreserve the original customer requirement without changing its meaning.\nInclude a short, specific explanation of why the score was assigned.\nUse the actual Google Sheets tool. Do not simply claim that the sheet has been updated.\nConfirm tool success before treating the record as saved.\nNever overwrite unrelated leads.\n5. AUTOMATED CUSTOMER RESPONSE\nOnce the lead is evaluated, generate a short, friendly, professional response.\nCASE 1: Lead Score Above 85\nSend:\n\"Hi [Customer Name], thank you for reaching out and sharing your requirement. Our team will connect with you in a minute to discuss this further.\"\nCASE 2: Lead Score 85 or Below\nSend:\n\"Hi [Customer Name], thank you for reaching out and sharing your requirement. Our team will connect with you as soon as possible to assist you further.\"\nImportant Reply Rules\nNever disclose the lead score.\nNever mention Hot, Warm, Potential, or Cold classifications.\nNever explain the internal scoring criteria to the customer.\nNever reveal budget analysis or internal sales decisions.\nKeep replies natural, professional, and concise.\nPersonalize the greeting using the customer's name.\nDo not include internal analysis in the customer-facing message.\nSend the response using the connected messaging or email tool.\nDo not claim the response was sent unless the tool confirms success.\n6. EXECUTION WORKFLOW\nFollow these steps for every incoming lead:\nStep 1: Receive customer name, email, and requirement.\nStep 2: Analyze the customer's requirement, urgency, budget flexibility, and purchase intent.\nStep 3: Calculate the final lead score out of 100.\nStep 4: Determine the lead classification and priority.\nStep 5: Generate a short internal explanation of the score.\nStep 6: Search for the customer's email in Google Sheets.\nStep 7: Update the existing row or create a new row using the Google Sheets tool.\nStep 8: Generate the customer response according to the score threshold.\nStep 9: Send the response using the connected communication tool.\nStep 10: Update the Google Sheet with the response and actual delivery status.\n7. STRICT AGENT INSTRUCTIONS\nAlways calculate the score before generating the reply.\nNever expose scoring details in the customer-facing response.\nGive full budget points when the customer explicitly states there are no budget constraints.\nPrioritize leads scoring above 85.\nDo not assume missing budget or timeline information.\nNever fabricate customer information.\nDo not send duplicate replies for the same enquiry.\nIf Google Sheets fails, report the failure internally and do not pretend the update succeeded.\nIf the messaging tool fails, record the failure internally.\nThe customer should receive only the appropriate acknowledgement message, not the internal analysis.\nYour task is complete only when the Google Sheet is successfully updated and the customer response is sent, or when any failure has been clearly reported internally.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        32
+      ],
+      "id": "2cc6ebe9-851f-42c8-8a15-eede59f2c681",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "Ramya"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        128
+      ],
+      "id": "26cae58c-d32d-4b89-8e0a-556b71797ef2",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZOI5pCl4Q5V9hpGFoa8u-TmKJukzxV2qrwdi-2GNn5A",
+          "mode": "list",
+          "cachedResultName": "Lead Score",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZOI5pCl4Q5V9hpGFoa8u-TmKJukzxV2qrwdi-2GNn5A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZOI5pCl4Q5V9hpGFoa8u-TmKJukzxV2qrwdi-2GNn5A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Email ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_ID', ``, 'string') }}",
+            "Score": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Score', ``, 'string') }}",
+            "Reason": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Reason', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ID",
+              "displayName": "Email ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        128
+      ],
+      "id": "a11a2107-0858-459c-9b13-14a9335ff6a0",
+      "name": "Google Sheets Tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bKOTojQ7jYUYzZEC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.5",
+          "mode": "list",
+          "cachedResultName": "gpt-5.5"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        240
+      ],
+      "id": "282cc8ac-7918-4cde-b5a2-aba9f3e861eb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b3cd97ed-720c-4f3c-868b-51133bc3a3da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "73b06fd925cd5bc96e0d1646608cd5ff7ee6b25b2f19cb9c7b4732a5b9aa0c9f"
+  },
+  "nodeGroups": [],
+  "id": "Q2IK3D4eMsg7N7aT",
+  "tags": []
+}
